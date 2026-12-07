@@ -1,10 +1,9 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	"net/http"
-	"time"
+	"stream-fast/service"
 
 	"github.com/tmaxmax/go-sse"
 )
@@ -13,32 +12,14 @@ import (
 
 func main() {
 	server := &sse.Server{}
-	
 
-	go publisMsg(server)
+
+	// daftarkan controller disini
+	
+	go service.PublisMsg(server)
 	
 	if err := http.ListenAndServe(":8080", server); err != nil {
 		log.Fatal(err)
 	}
 
 }
-
-
-
-func publisMsg(server *sse.Server) {
-	msg := &sse.Message{}
-
-	msg.AppendData("halloWorld")
-	
-	ticker := time.NewTicker(time.Second)
-	
-	defer ticker.Stop()
-
-	for range ticker.C {
-		// _ = server.Publish(msg)
-		if err := server.Publish(msg); err != nil {
-			fmt.Println("publish error:", err)
-		}	
-	}
-}
-
