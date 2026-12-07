@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SSE Video Chunk Streamer</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .status {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+    }
+    video {
+      width: 100%;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+    .chunks {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chunk-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .chunk-btn.active {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>SSE Video Chunk Player</h1>
+    <div class="status" id="status">Connecting to SSE...</div>
+    <video id="player" controls autoplay muted playsinline></video>
+    <div class="chunks" id="chunkList"></div>
+  </div>
+
+  <script>
+    // Change this to your external SSE + chunk server URL
+    const API_BASE_URL = "http://localhost:8080";
+    const SSE_ENDPOINT = new URL("/events", API_BASE_URL).toString();
+
+    const player = document.getElementById("player");
+    const statusEl = document.getElementById("status");
+    const chunkList = document.getElementById("chunkList");
+
+    const knownChunks = [];
+    let currentIndex = -1;
+
+    function resolveChunkUrl(rawUrl) {
+      return new URL(rawUrl.trim(), API_BASE_URL).toString();
+    }
+
+    function playChunk(index) {
+      if (index < 0 || index >= knownChunks.length) return;
+      currentIndex = index;
+      player.src = knownChunks[index];
+      player.play().catch(() => {});
+      renderButtons();
+    }
+
+    function renderButtons() {
+      chunkList.innerHTML = "";
+      knownChunks.forEach((url, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "chunk-btn" + (idx === currentIndex ? " active" : "");
+        btn.textContent = new URL(url).pathname.split("/").pop();
+        btn.onclick = () => playChunk(idx);
+        chunkList.appendChild(btn);
+      });
+    }
+
+    player.addEventListener("ended", () => {
+      if (currentIndex + 1 < knownChunks.length) {
+        playChunk(currentIndex + 1);
+      }
+    });
+
+    const evtSource = new EventSource(SSE_ENDPOINT);
+
+    evtSource.onopen = () => {
+      statusEl.textContent = "Connected to " + SSE_ENDPOINT + " — waiting for chunks...";
+    };
+
+    evtSource.onmessage = (event) => {
+      const raw = event.data.trim();
+      if (!raw) return;
+
+      const fullUrl = resolveChunkUrl(raw);
+      if (knownChunks.includes(fullUrl)) return;
+
+      knownChunks.push(fullUrl);
+      knownChunks.sort();
+      statusEl.textContent = "Loaded " + knownChunks.length + " chunk(s) from " + API_BASE_URL;
+      renderButtons();
+
+      if (currentIndex === -1) {
+        playChunk(0);
+      }
+    };
+
+    evtSource.onerror = () => {
+      statusEl.textContent = "SSE connection to " + SSE_ENDPOINT + " failed/lost, retrying...";
+    };
+  </script>
+</body>
+</html>
