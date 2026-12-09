@@ -104,6 +104,8 @@ stream-fasgo/
 
 Aturan dependency:
 
+
+
 ```
 transport  ──▶  stream  ──▶  domain  ◀──  storage
                                 ▲
