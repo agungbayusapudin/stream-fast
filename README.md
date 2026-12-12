@@ -1,238 +1,119 @@
-# stream-fasgo
+# Stream Fast - TikTok-style Video Streaming
 
-Service **video streaming** yang ditulis dengan **Go**, berbentuk **monolith** (satu binary, satu repository, satu deployment) dengan batas modul yang rapi di dalamnya.
+Video streaming server with TikTok-style vertical scroll UI.
 
-> Detail arsitektur, keputusan desain, dan roadmap ada di [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md).
+## Features
 
----
+- **TikTok-style UI**: Vertical scroll, fullscreen video, snap scrolling
+- **SSE Streaming**: Real-time chunk discovery via Server-Sent Events
+- **Auto-play**: Videos play automatically on scroll
+- **Monolith Architecture**: Clean separation (repository, service, handler)
 
-## Daftar Isi
-
-1. [Tujuan](#tujuan)
-2. [Core Flow](#core-flow)
-3. [Tech Stack](#tech-stack)
-4. [Struktur Project](#struktur-project)
-5. [Instalasi](#instalasi)
-6. [Konfigurasi](#konfigurasi)
-7. [Menjalankan](#menjalankan)
-8. [API Ringkas](#api-ringkas)
-9. [Testing](#testing)
-10. [Prinsip Kode](#prinsip-kode)
-11. [Roadmap](#roadmap)
-
----
-
-## Tujuan
-
-- Mengirim video ke client **tanpa memuat seluruh file ke memori**.
-- Client bisa mulai memutar sebelum seluruh file selesai dikirim.
-- Penggunaan memori **konstan** per koneksi, berapa pun ukuran video.
-- Kode sederhana, mudah diuji, dan mudah dipecah menjadi service terpisah di masa depan (jika memang dibutuhkan).
-
----
-
-## Core Flow
-
-Alur inti dibuat sengaja sederhana, hanya 4 langkah:
+## Project Structure
 
 ```
-┌──────────────┐   ┌──────────────┐   ┌──────────────┐   ┌──────────────────────┐
-│ 1. OPEN      │──▶│ 2. GET       │──▶│ 3. CHUNK     │──▶│ 4. PARALLEL DELIVER  │
-│ CONNECTION   │   │ VIDEO        │   │              │   │ chunk ke client      │
-└──────────────┘   └──────────────┘   └──────────────┘   └──────────────────────┘
-  HTTP / SSE        storage reader     potong per N KB     goroutine + channel
-  validasi request  (file / S3 / dll)  buffer dipakai ulang flush ke ResponseWriter
+internal/
+├── domain/        # Domain models
+├── handler/       # HTTP handlers (SSE, video)
+├── platform/      # Infrastructure (logger)
+├── repository/    # Data access (video, postgres)
+└── service/       # Business logic (stream, video)
+
+stream-ui/         # Frontend (vanilla HTML/CSS/JS)
+chunks/            # Video chunks (generated)
+cmd/main.go        # Server entry point
 ```
 
-| # | Langkah | Penjelasan | Paket |
-|---|---------|------------|-------|
-| 1 | **Open connection** | Terima request HTTP, validasi ID video, baca header `Range`, buka stream ke client. | `internal/transport/http` |
-| 2 | **Get video** | Ambil `io.ReadSeeker` / `io.ReaderAt` dari storage. Tidak dibaca penuh. | `internal/storage` |
-| 3 | **Chunk** | Baca potongan berukuran tetap (default 256 KB) memakai buffer dari `sync.Pool`. | `internal/stream` |
-| 4 | **Parallel deliver** | Satu goroutine *producer* membaca chunk, satu goroutine *consumer* menulis ke client lewat channel ber-buffer. Membaca disk dan menulis jaringan berjalan **bersamaan**. | `internal/stream` |
+## Quick Start
 
-Poin penting:
-
-- **Backpressure** otomatis: channel ber-buffer penuh berarti producer menunggu client.
-- **Cancel** otomatis: client putus berarti `context` batal dan semua goroutine berhenti.
-- **Urutan chunk terjaga** karena satu producer dan satu consumer per koneksi.
-
----
-
-## Tech Stack
-
-| Kebutuhan | Pilihan |
-|-----------|---------|
-| Bahasa | Go 1.22+ |
-| HTTP router | `net/http` (ServeMux Go 1.22) |
-| Server-Sent Events | [`github.com/tmaxmax/go-sse`](https://github.com/tmaxmax/go-sse) |
-| Logging | `log/slog` |
-| Config | environment variable |
-| Storage awal | Local filesystem (di balik interface, bisa diganti S3/MinIO) |
-
-> **Catatan:** nama paket yang benar adalah `go-sse` (Server-Sent Events), bukan `go-sset`. Pastikan perintah install memakai nama yang benar.
-
----
-
-## Struktur Project
-
-Monolith dengan pemisahan modul di dalam `internal/` (mengikuti prinsip Clean Architecture: dependency mengarah ke dalam).
-
-```
-stream-fasgo/
-├── cmd/
-│   └── server/
-│       └── main.go              # entrypoint, wiring dependency
-├── internal/
-│   ├── config/                  # baca & validasi konfigurasi
-│   ├── domain/                  # tipe inti & interface (tanpa dependency luar)
-│   │   ├── video.go
-│   │   └── chunk.go
-│   ├── storage/                 # adapter: local FS (nanti S3, dll)
-│   ├── stream/                  # core pipeline: chunker + parallel delivery
-│   ├── transport/
-│   │   └── http/                # handler, middleware, routing, SSE
-│   └── platform/                # logger, metrics, helper teknis
-├── pkg/                         # (opsional) kode yang aman dipakai project lain
-├── storage/videos/              # lokasi video lokal untuk development
-├── docs/
-│   └── BLUEPRINT.md
-├── go.mod
-├── Makefile
-└── README.md
-```
-
-Aturan dependency:
-
-
-
-```
-transport  ──▶  stream  ──▶  domain  ◀──  storage
-                                ▲
-                              config
-```
-
-- `domain` tidak boleh import paket lain di project.
-- `stream` hanya tahu interface `VideoSource`, bukan implementasi storage.
-- `transport` hanya menerjemahkan HTTP ke pemanggilan `stream`.
-
----
-
-## Instalasi
+### 1. Generate Video Chunks
 
 ```bash
-# 1. Inisialisasi module
-go mod init github.com/<username>/stream-fasgo
-
-# 2. Install dependency SSE
-go get -u github.com/tmaxmax/go-sse
-
-# 3. Rapikan dependency
-go mod tidy
+./scripts/chunk-video.sh ./video/video-1.mp4 ./chunks 5
 ```
 
-Prasyarat: Go 1.22 atau lebih baru.
+Splits video into 5-second chunks.
 
----
-
-## Konfigurasi
-
-Semua lewat environment variable:
-
-| Variable | Default | Keterangan |
-|----------|---------|------------|
-| `APP_ADDR` | `:8080` | Alamat listen server |
-| `VIDEO_DIR` | `./storage/videos` | Folder sumber video |
-| `CHUNK_SIZE_KB` | `256` | Ukuran satu chunk |
-| `CHUNK_BUFFER` | `8` | Jumlah chunk dalam antrian per koneksi |
-| `READ_HEADER_TIMEOUT` | `5s` | Batas membaca header request |
-| `LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
-
----
-
-## Menjalankan
+### 2. Run Server
 
 ```bash
-# development
-go run ./cmd/server
-
-# build
-go build -o bin/stream-fasgo ./cmd/server
-./bin/stream-fasgo
+go run cmd/main.go
 ```
 
-Letakkan file video (mis. `sample.mp4`) di `storage/videos/`, lalu buka:
+Server starts on `http://localhost:8080`
 
-```
-http://localhost:8080/videos/sample/stream
-```
+### 3. Open UI
 
----
+Visit `http://localhost:8080` in browser.
 
-## API Ringkas
+## API Endpoints
 
-| Method | Endpoint | Fungsi |
-|--------|----------|--------|
-| `GET` | `/healthz` | Health check |
-| `GET` | `/videos/{id}/stream` | Stream video per chunk. Mendukung header `Range`. |
-| `GET` | `/videos/{id}/events` | SSE: event progres dan status stream |
+- `GET /` - UI (index.html)
+- `GET /events` - SSE stream (chunk URLs)
+- `GET /chunks/:file` - Serve video chunks
+- `GET /api/chunks` - List all chunks (JSON)
 
-Contoh dengan `curl`:
+## Usage
+
+### UI Controls
+
+- **Scroll**: Navigate between videos (swipe on mobile)
+- **Tap Video**: Play/Pause
+- **Action Buttons**: Play/pause, mute/unmute
+- **Arrow Keys**: Up/Down navigation (desktop)
+- **Space**: Play/pause current video
+
+### Adding Videos
+
+1. Place video in `./video/`
+2. Run chunk script: `./scripts/chunk-video.sh ./video/your-video.mp4`
+3. Server auto-detects new chunks (2s interval)
+4. UI updates automatically via SSE
+
+## Architecture
+
+### Backend
+
+- **Handler**: HTTP layer, CORS, routing
+- **Service**: Business logic, SSE publishing, chunk scanning
+- **Repository**: Data access, video processing, postgres pool
+
+### Frontend
+
+- **Vanilla JS**: Zero dependencies
+- **SSE Client**: Auto-reconnect chunk discovery
+- **Intersection Observer**: Autoplay on scroll
+- **Snap Scroll**: Native CSS scroll-snap
+
+## Development
+
+### Build
 
 ```bash
-# stream penuh
-curl -v http://localhost:8080/videos/sample/stream -o /dev/null
-
-# minta potongan tertentu (resume / seek)
-curl -v -H "Range: bytes=0-1048575" http://localhost:8080/videos/sample/stream -o /dev/null
-
-# dengarkan event
-curl -N http://localhost:8080/videos/sample/events
+go build -o bin/server ./cmd/main.go
 ```
 
-Response untuk `Range` memakai `206 Partial Content` dengan header `Content-Range`.
-
----
-
-## Testing
+### Run
 
 ```bash
-go test ./...                 # semua test
-go test -race ./...           # wajib dijalankan: pipeline memakai goroutine
-go test -bench=. ./internal/stream
+./bin/server
 ```
 
-Yang wajib teruji:
+### Dependencies
 
-- Chunker menghasilkan ukuran dan urutan yang benar (termasuk chunk terakhir yang lebih kecil).
-- Client putus di tengah stream tidak membocorkan goroutine.
-- Range request valid, tidak valid, dan di luar batas.
-- Tidak ada *data race* (`-race`).
+- Go 1.21+
+- FFmpeg (for chunking)
+- Modern browser (ES6+)
 
----
+## Production Notes
 
-## Prinsip Kode
+- Set proper `CORS` origins (remove `*`)
+- Use CDN for chunk serving
+- Add rate limiting on SSE endpoint
+- Configure proper logging level
+- Use reverse proxy (nginx/caddy)
+- Enable gzip compression
 
-- **Jaga fungsi kecil**, satu tanggung jawab, nama menjelaskan maksud.
-- **Bungkus library eksternal** (SSE, storage) di adapter, bukan dipanggil langsung dari logika inti.
-- **Pisahkan I/O dari logika murni** agar mudah diuji tanpa mock.
-- **Tidak ada abstraksi spekulatif**: interface dibuat saat ada kebutuhan nyata (di sini: `VideoSource` memang punya lebih dari satu kandidat implementasi).
-- Error selalu membawa konteks (`fmt.Errorf("open video %q: %w", id, err)`).
-- Commit kecil dan atomik, pisahkan `refactor:` dari `feat:` dan `fix:`.
+## License
 
----
-
-## Roadmap
-
-- [ ] **v0.1**: core flow (open, get, chunk, parallel deliver) + Range support
-- [ ] **v0.2**: SSE event progres + graceful shutdown
-- [ ] **v0.3**: metrics (Prometheus), rate limit per client
-- [ ] **v0.4**: storage S3/MinIO
-- [ ] **v0.5**: HLS (`.m3u8` + segmen) untuk adaptive bitrate
-- [ ] **v1.0**: auth (signed URL), cache, dokumentasi lengkap
-
----
-
-## Lisensi
-
-Tentukan lisensi project (mis. MIT) sebelum dipublikasikan.
+MIT

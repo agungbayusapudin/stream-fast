@@ -2,135 +2,371 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SSE Video Chunk Streamer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Video Stream</title>
   <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #f8fafc;
+    * {
       margin: 0;
-      padding: 2rem;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #000;
+      overflow: hidden;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+
+    .container {
+      width: 100%;
+      height: 100vh;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .video-section {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .overlay {
+      position: absolute;
+      bottom: 80px;
+      left: 20px;
+      right: 20px;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      font-size: 14px;
+      opacity: 0.9;
+      line-height: 1.4;
+    }
+
+    .actions {
+      position: absolute;
+      right: 15px;
+      bottom: 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .action-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #fff;
+      font-size: 20px;
+    }
+
+    .action-btn:active {
+      transform: scale(0.9);
+      background: rgba(255,255,255,0.25);
+    }
+
+    .status-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 20px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, transparent 100%);
+      color: #fff;
+      font-size: 12px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .dot.disconnected {
+      background: #ef4444;
+      animation: none;
+    }
+
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: 14px;
+      z-index: 5;
+    }
+
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
       display: flex;
       flex-direction: column;
       align-items: center;
-    }
-    .container {
-      width: 100%;
-      max-width: 820px;
-    }
-    h1 {
-      font-size: 1.4rem;
-      margin-bottom: 0.5rem;
-    }
-    .status {
-      font-size: 0.9rem;
-      color: #94a3b8;
-      margin-bottom: 1rem;
-    }
-    video {
-      width: 100%;
-      background: #000;
-      border-radius: 10px;
-      border: 1px solid #334155;
-    }
-    .chunks {
-      margin-top: 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .chunk-btn {
-      background: #1e293b;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      padding: 0.45rem 0.8rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .chunk-btn.active {
-      background: #2563eb;
-      border-color: #3b82f6;
+      justify-content: center;
+      height: 100vh;
       color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .empty-state h2 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      opacity: 0.7;
+      max-width: 300px;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>SSE Video Chunk Player</h1>
-    <div class="status" id="status">Connecting to SSE...</div>
-    <video id="player" controls autoplay muted playsinline></video>
-    <div class="chunks" id="chunkList"></div>
+  <div class="status-bar">
+    <div class="status-indicator">
+      <div class="dot" id="statusDot"></div>
+      <span id="statusText">Connecting...</span>
+    </div>
+    <span id="chunkCount">0 videos</span>
+  </div>
+
+  <div class="container" id="container">
+    <div class="empty-state">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>Loading videos...</div>
+      </div>
+    </div>
   </div>
 
   <script>
-    // Change this to your external SSE + chunk server URL
-    const API_BASE_URL = "http://localhost:8080";
-    const SSE_ENDPOINT = new URL("/events", API_BASE_URL).toString();
+    const API_BASE = window.location.origin;
+    const SSE_URL = `${API_BASE}/events`;
+    
+    const container = document.getElementById('container');
+    const statusDot = document.getElementById('statusDot');
+    const statusText = document.getElementById('statusText');
+    const chunkCount = document.getElementById('chunkCount');
 
-    const player = document.getElementById("player");
-    const statusEl = document.getElementById("status");
-    const chunkList = document.getElementById("chunkList");
+    const chunks = [];
+    let currentVideoIndex = 0;
+    let observer = null;
 
-    const knownChunks = [];
-    let currentIndex = -1;
-
-    function resolveChunkUrl(rawUrl) {
-      return new URL(rawUrl.trim(), API_BASE_URL).toString();
+    function updateStatus(connected, text) {
+      statusDot.className = connected ? 'dot' : 'dot disconnected';
+      statusText.textContent = text;
     }
 
-    function playChunk(index) {
-      if (index < 0 || index >= knownChunks.length) return;
-      currentIndex = index;
-      player.src = knownChunks[index];
-      player.play().catch(() => {});
-      renderButtons();
+    function createVideoSection(chunkUrl, index) {
+      const section = document.createElement('div');
+      section.className = 'video-section';
+      section.dataset.index = index;
+
+      const video = document.createElement('video');
+      video.src = `${API_BASE}${chunkUrl}`;
+      video.loop = false;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      
+      // Auto-play muted initially (browser policy)
+      if (index === 0) {
+        video.muted = true;
+        video.autoplay = true;
+      }
+
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay';
+      overlay.innerHTML = `
+        <div class="title">Video ${index + 1}</div>
+        <div class="description">${chunkUrl.split('/').pop()}</div>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      actions.innerHTML = `
+        <div class="action-btn" onclick="togglePlay(${index})">▶</div>
+        <div class="action-btn" onclick="toggleMute(${index})">🔊</div>
+      `;
+
+      section.appendChild(video);
+      section.appendChild(overlay);
+      section.appendChild(actions);
+
+      return section;
     }
 
-    function renderButtons() {
-      chunkList.innerHTML = "";
-      knownChunks.forEach((url, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "chunk-btn" + (idx === currentIndex ? " active" : "");
-        btn.textContent = new URL(url).pathname.split("/").pop();
-        btn.onclick = () => playChunk(idx);
-        chunkList.appendChild(btn);
+    function addChunk(chunkUrl) {
+      if (chunks.includes(chunkUrl)) return;
+      
+      chunks.push(chunkUrl);
+      
+      // Remove loading state on first chunk
+      if (chunks.length === 1) {
+        container.innerHTML = '';
+      }
+
+      const section = createVideoSection(chunkUrl, chunks.length - 1);
+      container.appendChild(section);
+      
+      chunkCount.textContent = `${chunks.length} video${chunks.length > 1 ? 's' : ''}`;
+
+      // Setup intersection observer for autoplay
+      if (!observer) {
+        setupObserver();
+      }
+      observer.observe(section);
+    }
+
+    function setupObserver() {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector('video');
+          
+          if (entry.isIntersecting) {
+            currentVideoIndex = parseInt(entry.target.dataset.index);
+            video.play().catch(() => {
+              // Unmute if first play failed
+              video.muted = false;
+              video.play();
+            });
+          } else {
+            video.pause();
+          }
+        });
+      }, {
+        threshold: 0.7
       });
     }
 
-    player.addEventListener("ended", () => {
-      if (currentIndex + 1 < knownChunks.length) {
-        playChunk(currentIndex + 1);
+    window.togglePlay = function(index) {
+      const video = document.querySelectorAll('video')[index];
+      if (video.paused) {
+        video.play();
+      } else {
+        video.pause();
       }
-    });
+    };
 
-    const evtSource = new EventSource(SSE_ENDPOINT);
+    window.toggleMute = function(index) {
+      const video = document.querySelectorAll('video')[index];
+      video.muted = !video.muted;
+    };
+
+    // Handle video ended - scroll to next
+    document.addEventListener('ended', (e) => {
+      if (e.target.tagName === 'VIDEO') {
+        const sections = document.querySelectorAll('.video-section');
+        const currentSection = e.target.closest('.video-section');
+        const currentIndex = Array.from(sections).indexOf(currentSection);
+        
+        if (currentIndex < sections.length - 1) {
+          sections[currentIndex + 1].scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    }, true);
+
+    // Connect to SSE
+    const evtSource = new EventSource(SSE_URL);
 
     evtSource.onopen = () => {
-      statusEl.textContent = "Connected to " + SSE_ENDPOINT + " — waiting for chunks...";
+      updateStatus(true, 'Connected');
     };
 
     evtSource.onmessage = (event) => {
-      const raw = event.data.trim();
-      if (!raw) return;
-
-      const fullUrl = resolveChunkUrl(raw);
-      if (knownChunks.includes(fullUrl)) return;
-
-      knownChunks.push(fullUrl);
-      knownChunks.sort();
-      statusEl.textContent = "Loaded " + knownChunks.length + " chunk(s) from " + API_BASE_URL;
-      renderButtons();
-
-      if (currentIndex === -1) {
-        playChunk(0);
+      const chunkUrl = event.data.trim();
+      if (chunkUrl && chunkUrl.startsWith('/chunks/')) {
+        addChunk(chunkUrl);
       }
     };
 
     evtSource.onerror = () => {
-      statusEl.textContent = "SSE connection to " + SSE_ENDPOINT + " failed/lost, retrying...";
+      updateStatus(false, 'Connection lost');
     };
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      const sections = document.querySelectorAll('.video-section');
+      
+      if (e.key === 'ArrowDown' && currentVideoIndex < sections.length - 1) {
+        sections[currentVideoIndex + 1].scrollIntoView({ behavior: 'smooth' });
+      } else if (e.key === 'ArrowUp' && currentVideoIndex > 0) {
+        sections[currentVideoIndex - 1].scrollIntoView({ behavior: 'smooth' });
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlay(currentVideoIndex);
+      }
+    });
   </script>
 </body>
 </html>
