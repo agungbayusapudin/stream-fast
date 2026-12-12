@@ -1,3 +1,5 @@
 ../stream-fast/video/
 .env
-/bin
+./bin/
+./storage/video/
+./chunks/
