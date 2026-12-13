@@ -63,6 +63,6 @@ func decodeImage(r io.Reader) (image.Image, error) {
 }
 
 func ensureDir(filePath string) error {
-	dir := "./sample_data"
+	dir := "./chunks"
 	return os.MkdirAll(dir, 0o755)
 }
