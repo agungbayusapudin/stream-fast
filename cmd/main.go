@@ -9,6 +9,8 @@ import (
 	"os/signal"
 	"stream-fast/internal/handler"
 	"stream-fast/internal/platform"
+	"stream-fast/internal/repository"
+	"stream-fast/internal/router"
 	"stream-fast/internal/service"
 	"syscall"
 	"time"
@@ -18,7 +20,7 @@ import (
 
 func main() {
 	logger := platform.NewFunc("stream-fast", slog.LevelInfo, false)
-	
+
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -29,10 +31,13 @@ func main() {
 	}
 
 	server := &sse.Server{}
-	
+
 	streamSvc := service.NewStreamService(logger, server)
 	sseHandler := handler.NewSSEHandler(logger, server)
-	videoHandler := handler.NewVideoHandler(logger, chunkDir)
+
+	videoRepo := repository.NewVideoRepository(logger)
+	videoService := service.NewVideoService(logger, videoRepo)
+	videoHandler := handler.NewVideoHandler(logger, videoService)
 
 	// Start chunk publisher in background
 	go func() {
@@ -41,19 +46,11 @@ func main() {
 		}
 	}()
 
-	// Setup routes
-	mux := http.NewServeMux()
-	mux.HandleFunc("/events", sseHandler.ServeHTTP)
-	mux.HandleFunc("/chunks/", videoHandler.ServeChunk)
-	mux.HandleFunc("/api/chunks", videoHandler.ListChunks)
-	
-	// Serve static UI
-	fs := http.FileServer(http.Dir("./stream-ui"))
-	mux.Handle("/", fs)
+	r := router.NewRouter(videoHandler, sseHandler)
 
 	httpServer := &http.Server{
 		Addr:    ":8080",
-		Handler: corsMiddleware(mux),
+		Handler: corsMiddleware(r),
 	}
 
 	// Graceful shutdown
@@ -69,15 +66,15 @@ func main() {
 
 	<-stop
 	logger.Info("shutting down server")
-	
+
 	cancel()
 	shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer shutdownCancel()
-	
+
 	if err := httpServer.Shutdown(shutdownCtx); err != nil {
 		logger.Error("server shutdown failed", slog.Any("error", err))
 	}
-	
+
 	logger.Info("server stopped")
 }
 
@@ -86,12 +83,12 @@ func corsMiddleware(next http.Handler) http.Handler {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
-		
+
 		if r.Method == "OPTIONS" {
 			w.WriteHeader(http.StatusOK)
 			return
 		}
-		
+
 		next.ServeHTTP(w, r)
 	})
 }
