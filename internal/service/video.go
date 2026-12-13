@@ -8,20 +8,17 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"stream-fast/internal/repository"
 
 	"github.com/disintegration/imaging"
 )
 
-type VideoRepository interface {
-	ChunkVideo(ctx context.Context, pathLoc string, segmentTime int) (io.Reader, error)
-}
-
 type VideoService struct {
 	log  *slog.Logger
-	repo VideoRepository
+	repo *repository.VideoRepository
 }
 
-func NewVideoService(baseLog *slog.Logger, repo VideoRepository) *VideoService {
+func NewVideoService(baseLog *slog.Logger, repo *repository.VideoRepository) *VideoService {
 	return &VideoService{
 		log:  baseLog.With(slog.String("component", "video_service")),
 		repo: repo,
