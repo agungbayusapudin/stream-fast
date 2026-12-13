@@ -1,0 +1,98 @@
+Generating video chunks...
+Chunking video: ./video/video-1.mp4
+Output dir: ./chunks
+Segment time: 5s
+ffmpeg version 7.1.1 Copyright (c) 2000-2025 the FFmpeg developers
+  built with Apple clang version 17.0.0 (clang-1700.0.13.3)
+  configuration: --prefix=/opt/homebrew/Cellar/ffmpeg/7.1.1_3 --enable-shared --enable-pthreads --enable-version3 --cc=clang --host-cflags= --host-ldflags='-Wl,-ld_classic' --enable-ffplay --enable-gnutls --enable-gpl --enable-libaom --enable-libaribb24 --enable-libbluray --enable-libdav1d --enable-libharfbuzz --enable-libjxl --enable-libmp3lame --enable-libopus --enable-librav1e --enable-librist --enable-librubberband --enable-libsnappy --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libtesseract --enable-libtheora --enable-libvidstab --enable-libvmaf --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxml2 --enable-libxvid --enable-lzma --enable-libfontconfig --enable-libfreetype --enable-frei0r --enable-libass --enable-libopencore-amrnb --enable-libopencore-amrwb --enable-libopenjpeg --enable-libspeex --enable-libsoxr --enable-libzmq --enable-libzimg --disable-libjack --disable-indev=jack --enable-videotoolbox --enable-audiotoolbox --enable-neon
+  libavutil      59. 39.100 / 59. 39.100
+  libavcodec     61. 19.101 / 61. 19.101
+  libavformat    61.  7.100 / 61.  7.100
+  libavdevice    61.  3.100 / 61.  3.100
+  libavfilter    10.  4.100 / 10.  4.100
+  libswscale      8.  3.100 /  8.  3.100
+  libswresample   5.  3.100 /  5.  3.100
+  libpostproc    58.  3.100 / 58.  3.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from './video/video-1.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso6iso2avc1mp41
+    encoder         : Lavf59.27.100
+  Duration: 00:01:10.62, start: 0.000000, bitrate: 1519 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Main) (avc1 / 0x31637661), yuv420p(tv, smpte170m/smpte170m/bt709, progressive), 720x1280 [SAR 1:1 DAR 9:16], 1389 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        handler_name    : ISO Media file produced by Google Inc.
+        vendor_id       : [0][0][0][0]
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 127 kb/s (default)
+      Metadata:
+        handler_name    : ISO Media file produced by Google Inc.
+        vendor_id       : [0][0][0][0]
+Stream mapping:
+  Stream #0:0 -> #0:0 (copy)
+  Stream #0:1 -> #0:1 (copy)
+[segment @ 0x78e3023700] Opening './chunks/chunk_000.mp4' for writing
+Output #0, segment, to './chunks/chunk_%03d.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso6iso2avc1mp41
+    encoder         : Lavf61.7.100
+  Stream #0:0(und): Video: h264 (Main) (avc1 / 0x31637661), yuv420p(tv, smpte170m/smpte170m/bt709, progressive), 720x1280 [SAR 1:1 DAR 9:16], q=2-31, 1389 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        handler_name    : ISO Media file produced by Google Inc.
+        vendor_id       : [0][0][0][0]
+  Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 127 kb/s (default)
+      Metadata:
+        handler_name    : ISO Media file produced by Google Inc.
+        vendor_id       : [0][0][0][0]
+Press [q] to stop, [?] for help
+[segment @ 0x78e3023700] Opening './chunks/chunk_001.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_002.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_003.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_004.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_005.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_006.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_007.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_008.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_009.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_010.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_011.mp4' for writing
+[segment @ 0x78e3023700] Opening './chunks/chunk_012.mp4' for writing
+[out#0/segment @ 0x78e2c215c0] video:11962KiB audio:1103KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: unknown
+frame= 2116 fps=0.0 q=-1.0 Lsize=N/A time=00:01:10.53 bitrate=N/A speed= 509x    
+Done! Chunks created in ./chunks
+total 38400
+-rw-r--r--@ 1 macbook  staff   1.3M Dec 12 19:43 chunk_000.mp4
+-rw-r--r--@ 1 macbook  staff   1.1M Dec 12 19:43 chunk_001.mp4
+-rw-r--r--@ 1 macbook  staff   1.5M Dec 12 19:43 chunk_002.mp4
+-rw-r--r--@ 1 macbook  staff   650K Dec 12 19:43 chunk_003.mp4
+-rw-r--r--@ 1 macbook  staff   1.1M Dec 12 19:43 chunk_004.mp4
+-rw-r--r--@ 1 macbook  staff   1.2M Dec 12 19:43 chunk_005.mp4
+-rw-r--r--@ 1 macbook  staff   490K Dec 12 19:43 chunk_006.mp4
+-rw-r--r--@ 1 macbook  staff   1.1M Dec 12 19:43 chunk_007.mp4
+-rw-r--r--@ 1 macbook  staff   738K Dec 12 19:43 chunk_008.mp4
+-rw-r--r--@ 1 macbook  staff   967K Dec 12 19:43 chunk_009.mp4
+-rw-r--r--@ 1 macbook  staff   683K Dec 12 19:43 chunk_010.mp4
+-rw-r--r--@ 1 macbook  staff   939K Dec 12 19:43 chunk_011.mp4
+-rw-r--r--@ 1 macbook  staff   1.2M Dec 12 19:43 chunk_012.mp4
+Building server...
+Built: bin/server
+Starting development server...
+{"time":"2026-12-12T19:43:19.974773+07:00","level":"INFO","msg":"server starting","service":"stream-fast","addr":":8080"}
+{"time":"2026-12-12T19:43:21.976867+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_000.mp4"}
+{"time":"2026-12-12T19:43:21.977054+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_001.mp4"}
+{"time":"2026-12-12T19:43:21.977083+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_002.mp4"}
+{"time":"2026-12-12T19:43:21.977119+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_003.mp4"}
+{"time":"2026-12-12T19:43:21.977146+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_004.mp4"}
+{"time":"2026-12-12T19:43:21.977171+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_005.mp4"}
+{"time":"2026-12-12T19:43:21.977194+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_006.mp4"}
+{"time":"2026-12-12T19:43:21.977227+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_007.mp4"}
+{"time":"2026-12-12T19:43:21.977259+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_008.mp4"}
+{"time":"2026-12-12T19:43:21.977289+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_009.mp4"}
+{"time":"2026-12-12T19:43:21.977314+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_010.mp4"}
+{"time":"2026-12-12T19:43:21.977338+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_011.mp4"}
+{"time":"2026-12-12T19:43:21.977362+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_012.mp4"}
+{"time":"2026-12-12T19:43:34.628317+07:00","level":"INFO","msg":"shutting down server","service":"stream-fast"}
+{"time":"2026-12-12T19:43:34.628417+07:00","level":"ERROR","msg":"chunk publisher stopped","service":"stream-fast","error":"context canceled"}
+{"time":"2026-12-12T19:43:34.628516+07:00","level":"INFO","msg":"server stopped","service":"stream-fast"}

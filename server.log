@@ -1,0 +1,16 @@
+{"time":"2026-12-12T19:52:45.265163+07:00","level":"INFO","msg":"server starting","service":"stream-fast","addr":":8080"}
+{"time":"2026-12-12T19:52:47.26639+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_000.mp4"}
+{"time":"2026-12-12T19:52:47.266472+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_001.mp4"}
+{"time":"2026-12-12T19:52:47.266495+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_002.mp4"}
+{"time":"2026-12-12T19:52:47.266514+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_003.mp4"}
+{"time":"2026-12-12T19:52:47.26653+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_004.mp4"}
+{"time":"2026-12-12T19:52:47.266546+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_005.mp4"}
+{"time":"2026-12-12T19:52:47.266562+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_006.mp4"}
+{"time":"2026-12-12T19:52:47.266577+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_007.mp4"}
+{"time":"2026-12-12T19:52:47.266597+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_008.mp4"}
+{"time":"2026-12-12T19:52:47.266611+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_009.mp4"}
+{"time":"2026-12-12T19:52:47.266626+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_010.mp4"}
+{"time":"2026-12-12T19:52:47.26664+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_011.mp4"}
+{"time":"2026-12-12T19:52:47.266653+07:00","level":"INFO","msg":"chunk published","service":"stream-fast","component":"stream_service","chunk":"/chunks/chunk_012.mp4"}
+{"time":"2026-12-12T19:54:50.154318+07:00","level":"INFO","msg":"shutting down server","service":"stream-fast"}
+{"time":"2026-12-12T19:54:50.157815+07:00","level":"INFO","msg":"server stopped","service":"stream-fast"}
