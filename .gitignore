@@ -3,3 +3,5 @@
 ./bin/
 ./storage/video/
 ./chunks/
+.DS_Store
+stream_fast
