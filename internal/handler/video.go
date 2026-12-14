@@ -12,12 +12,14 @@ import (
 type VideoHandler struct {
 	log      *slog.Logger
 	videoSvc *service.VideoService
+	chunkDir string
 }
 
-func NewVideoHandler(baseLog *slog.Logger, videoSvc *service.VideoService) *VideoHandler {
+func NewVideoHandler(baseLog *slog.Logger, videoSvc *service.VideoService, chunkDir string) *VideoHandler {
 	return &VideoHandler{
 		log:      baseLog.With(slog.String("component", "video_handler")),
 		videoSvc: videoSvc,
+		chunkDir: chunkDir,
 	}
 }
 

@@ -37,7 +37,7 @@ func main() {
 
 	videoRepo := repository.NewVideoRepository(logger)
 	videoService := service.NewVideoService(logger, videoRepo)
-	videoHandler := handler.NewVideoHandler(logger, videoService)
+	videoHandler := handler.NewVideoHandler(logger, videoService, chunkDir)
 
 	// Start chunk publisher in background
 	go func() {
